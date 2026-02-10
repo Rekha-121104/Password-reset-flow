@@ -4,7 +4,7 @@ This project implements a complete **password reset flow with email verification
 
 - **Front-end**: React (UMD) + **Bootstrap 5** + Bootstrap Icons, fully responsive
 - **Back-end**: Node.js + Express
-- **Database**: SQLite (file-based, created automatically)
+- **Database**: MongoDB
 - **Email**: Nodemailer (SMTP or console fallback)
 
 ### Features
@@ -31,12 +31,13 @@ This project implements a complete **password reset flow with email verification
 npm install
 ```
 
-2. **Configure environment (optional)**
+2. **Configure environment (MongoDB + optional SMTP)**
 
-Copy `.env.example` to `.env` and update SMTP values if you want real emails:
+Edit `.env` to point to your MongoDB instance and (optionally) SMTP server:
 
 ```bash
-cp .env.example .env
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DB=password_reset_demo
 ```
 
 If SMTP is not configured, the app will log the reset link to the **server console** instead of sending an email.
