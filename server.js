@@ -21,6 +21,8 @@ app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Initialize DB on startup
+// For MongoDB this is async; we don't await here to keep startup simple.
+// The handlers will throw if DB is not ready yet.
 initDb();
 
 /**
@@ -50,7 +52,7 @@ app.post('/api/forgot-password', async (req, res) => {
     const token = generateRandomToken();
     const expiresAt = Date.now() + RESET_TOKEN_TTL_MS;
 
-    await updateUserResetToken(user.id, token, expiresAt);
+    await updateUserResetToken(user._id, token, expiresAt);
 
     const resetLink = `${getAppBaseUrl(req)}/reset-password.html?token=${encodeURIComponent(token)}`;
     await sendPasswordResetEmail(user.email, resetLink, new Date(expiresAt));
@@ -83,7 +85,7 @@ app.get('/api/verify-reset-token', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid reset link.' });
     }
 
-    if (!user.reset_expires_at || user.reset_expires_at < Date.now()) {
+    if (!user.resetExpiresAt || user.resetExpiresAt < Date.now()) {
       return res.status(400).json({
         success: false,
         message: 'This password reset link has expired. Please request a new one.'
@@ -118,14 +120,14 @@ app.post('/api/reset-password', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid reset link.' });
     }
 
-    if (!user.reset_expires_at || user.reset_expires_at < Date.now()) {
+    if (!user.resetExpiresAt || user.resetExpiresAt < Date.now()) {
       return res.status(400).json({
         success: false,
         message: 'This password reset link has expired. Please request a new one.'
       });
     }
 
-    await updateUserPassword(user.id, password);
+    await updateUserPassword(user._id, password);
 
     return res.json({ success: true, message: 'Password has been updated successfully.' });
   } catch (err) {
